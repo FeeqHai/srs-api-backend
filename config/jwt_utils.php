@@ -1,8 +1,18 @@
 <?php
 // File: config/jwt_utils.php
 
-// DO NOT leak this key in production. 
-define('JWT_SECRET', 'srs_krt_secure_key_2026_!@#');
+require_once __DIR__ . '/load_secrets.php';
+
+// The signing key lives in config/secrets.php (gitignored) or the JWT_SECRET
+// environment variable. See config/secrets.example.php.
+$jwt_secret = load_secrets()['jwt_secret'] ?? '';
+if (strlen($jwt_secret) < 32) {
+    http_response_code(500);
+    header('Content-Type: application/json');
+    die(json_encode(["status" => "error", "message" => "Server misconfigured: JWT secret is missing or too short. See config/secrets.example.php."]));
+}
+define('JWT_SECRET', $jwt_secret);
+unset($jwt_secret);
 
 function generate_jwt($user_id, $role, $zone) {
     $header = json_encode(['typ' => 'JWT', 'alg' => 'HS256']);

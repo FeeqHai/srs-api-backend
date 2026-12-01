@@ -8,10 +8,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
 }
 
-$host = "localhost";
-$user = "root";
-$password = ""; // Default XAMPP installation utilizes an empty string
-$database = "srs_db";
+require_once __DIR__ . '/load_secrets.php';
+
+// Database settings come from config/secrets.php (gitignored) or environment
+// variables. The defaults match a fresh local XAMPP install.
+$secrets = load_secrets();
+$host = $secrets['db_host'] ?? "localhost";
+$user = $secrets['db_user'] ?? "root";
+$password = $secrets['db_password'] ?? "";
+$database = $secrets['db_name'] ?? "srs_db";
+unset($secrets);
 
 $conn = new mysqli($host, $user, $password, $database);
 
